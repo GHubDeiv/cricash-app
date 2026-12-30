@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prueba de conexión</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { font-family: sans-serif; padding: 20px;
+           background: var(--tg-theme-bg-color, #fff); color: var(--tg-theme-text-color, #000); }
+    button { font-size: 16px; padding: 12px 20px; }
+    #estado { margin: 20px 0; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h3>Prueba de conexión</h3>
+  <p id="estado">Cargando...</p>
+  <button id="probar" type="button">Probar de nuevo</button>
+
+  <script>
+    // Pega aquí la URL de la aplicación web (termina en /exec)
+    var API_URL = 'https://script.google.com/macros/s/AKfycbysK6CG-D9OPBskIgWsfdf5KZRmvXF3Yvrxc8uOcTfi_rUIlToU5nt2uJ1Tv9Tay9lhjA/exec';
+
+    var estado = document.getElementById('estado');
+    var tg = window.Telegram && window.Telegram.WebApp;
+
+    function probar() {
+      if (!tg || !tg.initData) { estado.textContent = 'Abre esta página desde Telegram.'; return; }
+      if (API_URL.indexOf('https://') !== 0) { estado.textContent = 'Falta configurar API_URL.'; return; }
+      estado.textContent = 'Conectando...';
+      var inicio = Date.now();
+      // text/plain evita la consulta previa (OPTIONS), que Apps Script no atiende
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ initData: tg.initData })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var seg = ((Date.now() - inicio) / 1000).toFixed(1);
+          estado.textContent = (d.ok ? '✅ ' + d.mensaje + ', ' + d.nombre : '❌ ' + d.error) + ' (' + seg + ' s)';
+        })
+        .catch(function (e) { estado.textContent = '❌ No se pudo conectar: ' + e.message; });
+    }
+
+    if (tg) { tg.ready(); tg.expand(); }
+    document.getElementById('probar').addEventListener('click', probar);
+    probar();
+  </script>
+</body>
+</html>
